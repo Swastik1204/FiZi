@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* Custom theme configuration */
+@theme {
+  /* FIZI Colors - Sporty Red Gradient */
+  --color-fizi-50: #fef2f2;
+  --color-fizi-100: #fee2e2;
+  --color-fizi-200: #fecaca;
+  --color-fizi-300: #fca5a5;
+  --color-fizi-400: #f87171;
+  --color-fizi-500: #ef4444;
+  --color-fizi-600: #dc2626;
+  --color-fizi-700: #b91c1c;
+  --color-fizi-800: #991b1b;
+  --color-fizi-900: #7f1d1d;
+  --color-fizi-950: #450a0a;
+
+  /* Carbon - Dark UI Background */
+  --color-carbon-50: #f9fafb;
+  --color-carbon-100: #f3f4f6;
+  --color-carbon-200: #e5e7eb;
+  --color-carbon-300: #d1d5db;
+  --color-carbon-400: #9ca3af;
+  --color-carbon-500: #6b7280;
+  --color-carbon-600: #4b5563;
+  --color-carbon-700: #374151;
+  --color-carbon-800: #1f2937;
+  --color-carbon-900: #111827;
+  --color-carbon-950: #030712;
+
+  /* Volt - Electric Blue Accent */
+  --color-volt-400: #38bdf8;
+  --color-volt-500: #0ea5e9;
+  --color-volt-600: #0284c7;
+
+  /* Pulse - Success Green */
+  --color-pulse-400: #4ade80;
+  --color-pulse-500: #22c55e;
+  --color-pulse-600: #16a34a;
+
+  /* Flare - Warning Amber */
+  --color-flare-400: #fbbf24;
+  --color-flare-500: #f59e0b;
+  --color-flare-600: #d97706;
+
+  /* Fonts */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Rajdhani', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  /* Default to dark FIZI theme */
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-carbon-950 text-carbon-100;
+    font-family: var(--font-sans);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-carbon-900;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-carbon-700 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-carbon-600;
+  }
+
+  /* Selection color */
+  ::selection {
+    background: rgba(239, 68, 68, 0.3);
+    color: white;
+  }
+}
+
+@layer components {
+  /* Sporty display headings */
+  .heading-display {
+    font-family: var(--font-display);
+    @apply font-bold tracking-wide;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Glow text effect */
+  .text-glow-red {
+    text-shadow: 0 0 20px rgba(248, 59, 59, 0.5);
+  }
+
+  .text-glow-blue {
+    text-shadow: 0 0 20px rgba(0, 180, 240, 0.5);
+  }
+
+  /* Glass card effect */
+  .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-xl;
+  }
+
+  /* Metric counter animation */
+  .metric-pulse {
+    animation: metric-pulse 0.3s ease-out;
+  }
+
+  @keyframes metric-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  /* Skeleton loading shimmer */
+  .skeleton-shimmer {
+    @apply relative overflow-hidden;
+  }
+
+  .skeleton-shimmer::after {
+    content: '';
+    @apply absolute inset-0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.05),
+      transparent
+    );
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+}
+
+@layer utilities {
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Prevent text selection */
+  .select-none-important {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+}

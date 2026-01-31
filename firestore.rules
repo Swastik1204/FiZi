@@ -1,0 +1,260 @@
+rules_version = '2';
+
+// FIZI Firestore Security Rules
+// Ensures user data isolation and validation
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ========================================================================
+    // HELPER FUNCTIONS
+    // ========================================================================
+    
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if user owns the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Check if email is verified
+    function isVerified() {
+      return isAuthenticated() && request.auth.token.email_verified == true;
+    }
+    
+    // Validate timestamp is recent (within 5 minutes)
+    function isRecentTimestamp(ts) {
+      return ts <= request.time && ts > request.time - duration.value(5, 'm');
+    }
+    
+    // Validate embedding length
+    function isValidEmbedding(embedding) {
+      return embedding == null || embedding.size() <= 1024; // base64 ~700 bytes for 128 floats
+    }
+    
+    // Validate quality score range
+    function isValidQuality(quality) {
+      return quality >= 0 && quality <= 100;
+    }
+    
+    // Validate fatigue index range
+    function isValidFatigue(fatigue) {
+      return fatigue >= 0 && fatigue <= 1;
+    }
+    
+    // Validate performance zone
+    function isValidZone(zone) {
+      return zone in ['optimal', 'good', 'moderate', 'deviation', 'outlier'];
+    }
+    
+    // Validate session status
+    function isValidSessionStatus(status) {
+      return status in ['active', 'completed', 'abandoned', 'crashed'];
+    }
+    
+    // ========================================================================
+    // USER DOCUMENTS
+    // ========================================================================
+    
+    match /users/{userId} {
+      // Users can only read/write their own data
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && validateUserCreate();
+      allow update: if isOwner(userId) && validateUserUpdate();
+      allow delete: if false; // Prevent accidental deletion, use Cloud Function
+      
+      function validateUserCreate() {
+        let data = request.resource.data;
+        return data.userId == userId
+            && data.email is string
+            && data.createdAt == request.time;
+      }
+      
+      function validateUserUpdate() {
+        let data = request.resource.data;
+        // Cannot change userId, email, or createdAt
+        return data.userId == resource.data.userId
+            && data.email == resource.data.email
+            && data.createdAt == resource.data.createdAt
+            // Experience level validation
+            && (data.experienceLevel == null || 
+                data.experienceLevel in ['beginner', 'intermediate', 'advanced', 'elite'])
+            // Dominant side validation  
+            && (data.dominantSide == null ||
+                data.dominantSide in ['left', 'right', 'ambidextrous']);
+      }
+      
+      // ======================================================================
+      // CAPABILITIES SUBCOLLECTION
+      // ======================================================================
+      
+      match /capabilities/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && validateCapabilities();
+        
+        function validateCapabilities() {
+          let data = request.resource.data;
+          // Validate capability structure
+          return data.updatedAt == request.time
+              && validateCapabilityScore(data.mobility)
+              && validateCapabilityScore(data.control)
+              && validateCapabilityScore(data.power)
+              && validateCapabilityScore(data.symmetry)
+              && validateCapabilityScore(data.endurance)
+              && validateCapabilityScore(data.tempo);
+        }
+        
+        function validateCapabilityScore(cap) {
+          return cap == null || (
+            cap.current >= 0 && cap.current <= 100 &&
+            cap.baseline >= 0 && cap.baseline <= 100 &&
+            cap.trend in ['improving', 'stable', 'declining'] &&
+            cap.percentile >= 0 && cap.percentile <= 100
+          );
+        }
+      }
+      
+      // ======================================================================
+      // BASELINES SUBCOLLECTION
+      // ======================================================================
+      
+      match /baselines/{exerciseId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && validateBaseline();
+        
+        function validateBaseline() {
+          let data = request.resource.data;
+          return data.exerciseId == exerciseId
+              && isValidEmbedding(data.centroid)
+              && data.repCount >= 0
+              && data.centroidVersion >= 1;
+        }
+      }
+      
+      // ======================================================================
+      // SESSIONS SUBCOLLECTION
+      // ======================================================================
+      
+      match /sessions/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && validateSessionCreate();
+        allow update: if isOwner(userId) && validateSessionUpdate();
+        allow delete: if false; // Sessions should be abandoned, not deleted
+        
+        function validateSessionCreate() {
+          let data = request.resource.data;
+          return data.sessionId == sessionId
+              && data.userId == userId
+              && data.exerciseId is string
+              && data.status == 'active'
+              && data.startedAt == request.time;
+        }
+        
+        function validateSessionUpdate() {
+          let data = request.resource.data;
+          let prev = resource.data;
+          // Cannot change immutable fields
+          return data.sessionId == prev.sessionId
+              && data.userId == prev.userId
+              && data.exerciseId == prev.exerciseId
+              && data.startedAt == prev.startedAt
+              // Status transitions
+              && validateStatusTransition(prev.status, data.status)
+              // Quality validation
+              && (data.repSummary == null || isValidQuality(data.repSummary.averageQuality));
+        }
+        
+        function validateStatusTransition(from, to) {
+          // Valid transitions:
+          // active -> completed, abandoned, crashed
+          // No transitions from terminal states
+          return (from == 'active' && to in ['active', 'completed', 'abandoned', 'crashed'])
+              || (from == to);  // Allow updates without status change
+        }
+        
+        // ====================================================================
+        // REPS SUBCOLLECTION
+        // ====================================================================
+        
+        match /reps/{repId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId) 
+                        && isActiveSession() 
+                        && validateRepCreate();
+          allow update: if false; // Reps are immutable
+          allow delete: if false;
+          
+          function isActiveSession() {
+            return get(/databases/$(database)/documents/users/$(userId)/sessions/$(sessionId)).data.status == 'active';
+          }
+          
+          function validateRepCreate() {
+            let data = request.resource.data;
+            return data.repId == repId
+                && data.sessionId == sessionId
+                && data.repIndex >= 0
+                && data.duration > 0
+                && data.duration < 60000  // Max 60 seconds per rep
+                && isValidEmbedding(data.embedding)
+                && isValidFatigue(data.fatigueIndex)
+                && isValidZone(data.zone)
+                && validateRepQuality(data.quality);
+          }
+          
+          function validateRepQuality(quality) {
+            return quality != null
+                && isValidQuality(quality.overall)
+                && isValidQuality(quality.rom)
+                && isValidQuality(quality.tempo)
+                && isValidQuality(quality.control)
+                && isValidQuality(quality.symmetry);
+          }
+        }
+      }
+      
+      // ======================================================================
+      // STREAKS SUBCOLLECTION
+      // ======================================================================
+      
+      match /streaks/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+        // Streak manipulation is server-side only in production
+        // Client writes allowed for MVP, add Cloud Function validation later
+      }
+      
+      // ======================================================================
+      // PERSONAL RECORDS SUBCOLLECTION
+      // ======================================================================
+      
+      match /personalRecords/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+        // PR updates are server-side only in production
+        // Client writes allowed for MVP, add Cloud Function validation later
+      }
+    }
+    
+    // ========================================================================
+    // EXERCISES COLLECTION (Global, Read-Only for Users)
+    // ========================================================================
+    
+    match /exercises/{exerciseId} {
+      // Anyone authenticated can read exercise metadata
+      allow read: if isAuthenticated();
+      // Only admins can write (via Cloud Functions or Admin SDK)
+      allow write: if false;
+    }
+    
+    // ========================================================================
+    // DENY ALL OTHER ACCESS
+    // ========================================================================
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

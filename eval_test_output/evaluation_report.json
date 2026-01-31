@@ -1,0 +1,306 @@
+{
+  "config": {
+    "n_users": 2,
+    "sessions_per_user": 2,
+    "reps_per_session": 5,
+    "exercises": [
+      "push_up",
+      "bicep_curl"
+    ],
+    "seed": 42,
+    "output_dir": "./eval_test_output",
+    "distance_metric": "euclidean",
+    "outlier_contamination": 0.1,
+    "drift_threshold": 0.1,
+    "visualization_methods": [
+      "pca",
+      "umap"
+    ]
+  },
+  "timestamp": "2026-02-01T01:26:24.120617",
+  "dataset_summary": {
+    "n_users": 2,
+    "n_sessions": 8,
+    "n_reps": 40,
+    "exercises": [
+      "push_up",
+      "bicep_curl"
+    ],
+    "label_distribution": {
+      "good": 0.7,
+      "acceptable": 0.3,
+      "bad": 0.0
+    }
+  },
+  "distance_analysis": {
+    "by_exercise": {
+      "push_up": {
+        "cross_user": {
+          "exercise_id": "push_up",
+          "n_users": 2,
+          "avg_within_user_distance": 278.36302979787195,
+          "across_user_distance": 29.34441375732422,
+          "separability_score": 0.0
+        },
+        "per_user": {
+          "user_002": {
+            "user_id": "user_002",
+            "exercise_id": "push_up",
+            "n_sessions": 2,
+            "avg_within_session_distance": 286.8216112136841,
+            "across_session_distance": 99.91969299316406,
+            "consistency_score": 1.0
+          },
+          "user_001": {
+            "user_id": "user_001",
+            "exercise_id": "push_up",
+            "n_sessions": 2,
+            "avg_within_session_distance": 296.0282570838928,
+            "across_session_distance": 59.17133331298828,
+            "consistency_score": 1.0
+          }
+        },
+        "label_separability": {
+          "good_vs_good": {
+            "mean": 191.21068260695907,
+            "std": 160.88462187740222,
+            "min": 13.345121383666992,
+            "max": 516.93310546875,
+            "median": 104.53887176513672,
+            "p25": 49.43035697937012,
+            "p75": 287.00726318359375,
+            "n_pairs": 91
+          },
+          "acceptable_vs_good": {
+            "mean": 370.812255132766,
+            "std": 83.38382665621224,
+            "min": 219.10963439941406,
+            "max": 599.785400390625,
+            "median": 376.50160217285156,
+            "p25": 308.4066467285156,
+            "p75": 404.9978713989258,
+            "n_pairs": 84
+          },
+          "bad_vs_good": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "median": 0.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "n_pairs": 0
+          },
+          "acceptable_vs_acceptable": {
+            "mean": 153.9870735168457,
+            "std": 64.76309850426726,
+            "min": 37.65554428100586,
+            "max": 297.4378662109375,
+            "median": 142.01136779785156,
+            "p25": 116.45917892456055,
+            "p75": 196.4773941040039,
+            "n_pairs": 15
+          },
+          "acceptable_vs_bad": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "median": 0.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "n_pairs": 0
+          },
+          "bad_vs_bad": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "median": 0.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "n_pairs": 0
+          }
+        }
+      },
+      "bicep_curl": {
+        "cross_user": {
+          "exercise_id": "bicep_curl",
+          "n_users": 2,
+          "avg_within_user_distance": 255.23211930592856,
+          "across_user_distance": 31.224334716796875,
+          "separability_score": 0.0
+        },
+        "per_user": {
+          "user_002": {
+            "user_id": "user_002",
+            "exercise_id": "bicep_curl",
+            "n_sessions": 2,
+            "avg_within_session_distance": 267.09889698028564,
+            "across_session_distance": 94.17284393310547,
+            "consistency_score": 1.0
+          },
+          "user_001": {
+            "user_id": "user_001",
+            "exercise_id": "bicep_curl",
+            "n_sessions": 2,
+            "avg_within_session_distance": 268.6168374061584,
+            "across_session_distance": 50.46337890625,
+            "consistency_score": 1.0
+          }
+        },
+        "label_separability": {
+          "good_vs_good": {
+            "mean": 192.22040098840063,
+            "std": 166.34447470442538,
+            "min": 13.326845169067383,
+            "max": 521.0430297851562,
+            "median": 95.54367065429688,
+            "p25": 44.947593688964844,
+            "p75": 290.2668914794922,
+            "n_pairs": 91
+          },
+          "acceptable_vs_good": {
+            "mean": 323.4193522135417,
+            "std": 88.06022978736645,
+            "min": 184.87489318847656,
+            "max": 568.803955078125,
+            "median": 314.20228576660156,
+            "p25": 262.5894203186035,
+            "p75": 355.86629486083984,
+            "n_pairs": 84
+          },
+          "bad_vs_good": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "median": 0.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "n_pairs": 0
+          },
+          "acceptable_vs_acceptable": {
+            "mean": 140.84086125691732,
+            "std": 69.4324500258485,
+            "min": 40.16593551635742,
+            "max": 295.4073181152344,
+            "median": 112.24739074707031,
+            "p25": 94.19343948364258,
+            "p75": 191.07630920410156,
+            "n_pairs": 15
+          },
+          "acceptable_vs_bad": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "median": 0.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "n_pairs": 0
+          },
+          "bad_vs_bad": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "median": 0.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "n_pairs": 0
+          }
+        }
+      }
+    },
+    "summary": {
+      "n_exercises": 2,
+      "n_sessions": 8,
+      "n_users": 2,
+      "avg_within_user_distance": 266.79757455190025,
+      "avg_across_user_distance": 30.284374237060547
+    }
+  },
+  "outlier_analysis": {
+    "isolation_forest": {
+      "method": "isolation_forest",
+      "n_outliers": 4,
+      "outlier_rate": 0.1,
+      "threshold": 4.710858439449517e-17,
+      "contamination": 0.1,
+      "score_mean": -0.06378216719085336,
+      "score_std": 0.04139460636122454
+    },
+    "zscore": {
+      "method": "zscore",
+      "n_outliers": 0,
+      "outlier_rate": 0.0,
+      "threshold": 3.0,
+      "contamination": 0.0,
+      "score_mean": -1.2516974834397843e-07,
+      "score_std": 1.0
+    },
+    "by_label": {
+      "good": {
+        "method": "zscore",
+        "n_outliers": 0,
+        "outlier_rate": 0.0,
+        "threshold": 3.0,
+        "contamination": 0.0,
+        "score_mean": 6.59908536704279e-08,
+        "score_std": 0.9999999403953552
+      },
+      "acceptable": {
+        "method": "zscore",
+        "n_outliers": 0,
+        "outlier_rate": 0.0,
+        "threshold": 3.0,
+        "contamination": 0.0,
+        "score_mean": -1.688798221266552e-07,
+        "score_std": 1.0
+      },
+      "bad": {
+        "method": "zscore",
+        "n_outliers": 0,
+        "outlier_rate": 0.0,
+        "threshold": 0.0,
+        "contamination": 0.0,
+        "score_mean": NaN,
+        "score_std": NaN
+      }
+    }
+  },
+  "drift_analysis": {
+    "user_002": {
+      "user_id": "user_002",
+      "exercise_id": "push_up",
+      "n_time_points": 4,
+      "trend_direction": 0,
+      "trend_magnitude": 0.09161278821741765,
+      "n_significant_changes": 3,
+      "avg_drift": 134.30178833007812,
+      "max_drift": 174.7675018310547
+    },
+    "user_001": {
+      "user_id": "user_001",
+      "exercise_id": "push_up",
+      "n_time_points": 4,
+      "trend_direction": 0,
+      "trend_magnitude": 0.0019530750304082968,
+      "n_significant_changes": 3,
+      "avg_drift": 130.94163131713867,
+      "max_drift": 156.80471801757812
+    }
+  },
+  "visualization_paths": [
+    "eval_test_output\\clusters_by_label_pca.png",
+    "eval_test_output\\clusters_by_user_pca.png",
+    "eval_test_output\\method_comparison.png",
+    "eval_test_output\\trajectory_session_1.png",
+    "eval_test_output\\trajectory_session_2.png",
+    "eval_test_output\\trajectory_session_3.png"
+  ],
+  "recommendations": [
+    "User separability is low. Consider adding user-specific normalization or more discriminative features."
+  ]
+}

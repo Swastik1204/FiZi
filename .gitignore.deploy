@@ -1,0 +1,7 @@
+# Vercel Configuration
+.vercel
+
+# Firebase
+.firebase
+firebase-debug.log
+.firebaserc.local

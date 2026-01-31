@@ -1,0 +1,21 @@
+{
+  "name": "fizi-fitness-trainer",
+  "version": "1.0.0",
+  "description": "AI-powered fitness training application",
+  "main": "index.js",
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && python main.py",
+    "build:frontend": "cd frontend && npm run build",
+    "lint:frontend": "cd frontend && npm run lint"
+  },
+  "keywords": [
+    "fitness",
+    "ai",
+    "machine-learning",
+    "react",
+    "fastapi"
+  ],
+  "author": "",
+  "license": "MIT"
+}
